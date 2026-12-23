@@ -1,6 +1,6 @@
 # Snout
 
-An anteater that sniffs out fake tokenized stocks on Base.
+A hound that sniffs out fake tokenized stocks on Base.
 
 - `index.html` is the whole site
 - `api/pairs.js` lists tokens paired with official Coinbase stocks
