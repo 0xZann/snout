@@ -27,3 +27,29 @@ export function row(p, by) {
   if (!stock || by.has(b.address.toLowerCase()) || COMMON.has(b.symbol.toUpperCase())) return null;
   return [b.symbol, stock, Number(p.priceUsd) || 0, p.priceChange?.h24 || 0, p.marketCap || p.fdv || 0, p.liquidity?.usd || 0, p.volume?.h24 || 0, b.address.toLowerCase(), p.info?.imageUrl || ''];
 }
+
+// Is this token wearing a Coinbase ticker? Copies hide behind spaces and invisible characters.
+// A plain "FC" is not Ford's "Fc", so a different letter case only counts when the name also claims the stock.
+const bare = x => String(x).normalize('NFKC').replace(/[^\p{L}\p{N}.]/gu, '');
+export function twin(token, list) {
+  const s = bare(token.symbol), n = String(token.name || '').toLowerCase();
+  return list.find(x => s === x[0] + 'c')
+    || list.find(x => s.toLowerCase() === (x[0] + 'c').toLowerCase() && (n.includes('coinbase') || n.includes(String(x[1]).split(/[ ,]/)[0].toLowerCase())))
+    || null;
+}
+// What a pool shows against what is really in it: the other side only, never the token's own supply.
+export function money(pairs, address) {
+  const m = { shown: 0, real: 0, buys: 0, sells: 0, at: 0 };
+  for (const p of pairs) {
+    const base = p.baseToken.address.toLowerCase() === address;
+    if (!base && p.quoteToken.address.toLowerCase() !== address) continue;
+    const usd = Number(p.priceUsd) || 0, native = Number(p.priceNative) || 0, l = p.liquidity || {};
+    m.shown += l.usd || 0;
+    m.real += base ? (native ? (l.quote || 0) * usd / native : 0) : (l.base || 0) * usd;
+    m.buys += p.txns?.h24?.buys || 0;
+    m.sells += p.txns?.h24?.sells || 0;
+    if (p.pairCreatedAt && (!m.at || p.pairCreatedAt < m.at)) m.at = p.pairCreatedAt;
+  }
+  return m;
+}
+export const search = q => get('https://api.dexscreener.com/latest/dex/search?q=' + encodeURIComponent(q));
