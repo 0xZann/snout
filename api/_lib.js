@@ -1,7 +1,11 @@
 const DEX = 'https://api.dexscreener.com/token-pairs/v1/base/';
 const COMMON = new Set(['USDC', 'WETH', 'ETH', 'CBBTC', 'USDT', 'DAI', 'EURC', 'USDS', 'AERO']);
 const clean = s => s.replace(/c$/, '');
-const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+const get = async u => {
+  const r = await fetch(u, { signal: AbortSignal.timeout(7000), headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; Snout/1.0)' } });
+  if (!r.ok) throw new Error(new URL(u).hostname + ' ' + r.status);
+  return r.json();
+};
 
 export async function stocks() {
   const out = [];
@@ -15,6 +19,7 @@ export async function stocks() {
   return out;
 }
 export const pools = address => get(DEX + address);
+export const batch = addresses => get('https://api.dexscreener.com/tokens/v1/base/' + addresses);
 
 // Row: ticker, stock, price, 24h change, market cap, liquidity, 24h volume, address, logo
 export function row(p, by) {
