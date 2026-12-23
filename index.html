@@ -66,7 +66,7 @@ h1{font-size:clamp(47px,8.4vw,116px);line-height:.88}
 .out{background:var(--pink);color:var(--ink);border-radius:12px;padding:14px 16px}.out .hv{font-size:44px!important;margin:4px 0}.out p{font-size:14px}.out input{height:40px;padding:0;border:0;background:none;accent-color:var(--ink)}
 .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}code.c{display:block;font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--soft);margin-top:12px}.note{font-size:14px;color:var(--soft);margin-top:14px;max-width:86ch}
 </style>
-<div class="tick"><div id="tk"></div></div>
+<div class="tapes"><div class="tick t1"><div id="tk"></div></div><div class="tick t2"><div id="tk2"></div></div></div>
 <div id="prog"></div><main>
 <section id="pairs" style="position:relative"><span class="gc" data-k="0.12" style="right:-34px;top:3%;--s:120px;--d:9s" aria-hidden="true"><i></i></span><div class="w">
 <div class="top2"><h2>What's trading against stocks</h2><p>Bigger tile, more liquidity. Color is the average 24h move.</p></div>
@@ -163,7 +163,20 @@ h1 span{display:inline-block;transform-origin:50% 100%}h1.gulp span{animation:ju
 [hidden]{display:none!important}
 .lg{position:relative;overflow:hidden}.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff}
 #map .nm{display:flex;align-items:center;gap:6px}#map .lg{flex:none;width:22px;height:22px;border-radius:50%}
-.rh{display:flex;align-items:center;gap:12px}.rh .lg{flex:none;width:52px;height:52px;border-radius:50%}
+.t2 .lg{flex:none;width:30px;height:30px;border-radius:50%}.rh{display:flex;align-items:center;gap:12px}.rh .lg{flex:none;width:52px;height:52px;border-radius:50%}
+</style>
+<style>
+.tapes{position:relative;height:176px;margin-top:clamp(4px,2vw,24px);z-index:2}
+.tick{position:absolute;left:-6vw;width:112vw;margin:0;border-radius:0;overflow:hidden;box-shadow:none}
+.t1{top:20px;transform:rotate(-2.4deg);z-index:2;background:linear-gradient(#33232b,#1a1216 55%,#120b0e);color:#fff4e3;box-shadow:inset 0 1px 0 #ffffff38,0 5px 0 #0b0608,0 18px 26px #7a0f3080}
+.t2{top:88px;transform:rotate(1.8deg);z-index:1;background:linear-gradient(#fffaf1,#fff0dc 55%,#f0d9b8);color:#1a1216;box-shadow:inset 0 1px 0 #fff,0 5px 0 #c4a47c,0 16px 24px #7a0f3055}
+.tick div{animation:t 48s linear infinite;align-items:center}.t2 div{animation:t 62s linear infinite reverse}
+.it{display:flex;align-items:center;gap:10px;flex:none;padding:11px 22px 11px 0;font:400 19px/1 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.it small{font:600 15px/1 "DM Sans",Arial,sans-serif;letter-spacing:0;opacity:.72}
+.it i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 11px "DM Sans",Arial,sans-serif;color:#1a1216;background:radial-gradient(circle at 34% 26%,#fff 0,var(--c) 40%,color-mix(in srgb,var(--c) 58%,#3a1020));box-shadow:0 3px 6px #0007}
+.it em{font:700 15px/1 "DM Sans",Arial,sans-serif;letter-spacing:0;padding:6px 9px;border-radius:7px;color:#0d1f16;background:#7be0a4}.it em.dn{color:#2a0a0c;background:#ff9a9a}
+.it::after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#ff6f8e;margin-left:12px}
+@media(hover:none){.tick:hover div{animation-play-state:running}}@media(min-width:900px){.it{font-size:23px;padding-block:14px}.tapes{height:216px}.t1{top:24px;transform:rotate(-1.3deg)}.t2{top:104px;transform:rotate(1deg)}}
 </style>
 
 
@@ -232,7 +245,7 @@ const tags={};const setTag=c=>{tagFor=c;const [t,b,f]={real:['Real','#0a7a48','#
 const crumbs=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,.11,.05),GOLD,26);crumbs.frustumCulled=false;crumbs.castShadow=true;crumbs.visible=false;S.add(crumbs);const bits=Array.from({length:26},()=>{const b=new THREE.Object3D();b.visible=false;b.v=V(0,0);return b});
 const burst=p=>{crumbs.visible=true;bits.forEach(b=>{b.visible=true;b.position.copy(p);b.life=1;b.v.set(Math.random()*5-1.6,Math.random()*4.6+1,Math.random()*4-1.4)})};
 
-let phone=false,fit=1,slow=0,odd=0,vel=0,dt=.016;R.shadowMap.autoUpdate=false;const near=k=>1-Math.exp(-dt*k);const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;phone=w<700;R.setPixelRatio(Math.min(devicePixelRatio||1,phone?1.6:1.75)*fit);R.setSize(w,h,false);cam.aspect=w/h;const vw=phone?7.7:Math.max(12.2,5.5*w/h);cam.userData.d=vw/cam.aspect/2/Math.tan(cam.fov*Math.PI/360);cam.userData.x=phone?2.75:vw/2-4.15;const e=phone?4.55:Math.min(6.1,vw*.4);for(const c of coins)c.x+=e-E;E=e;belt.position.x=E-1.25;cam.updateProjectionMatrix();R.shadowMap.needsUpdate=true;draw(prev)};
+let phone=false,fit=1,slow=0,odd=0,vel=0,dt=.016;R.shadowMap.autoUpdate=false;const near=k=>1-Math.exp(-dt*k);const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;phone=w<700;R.setPixelRatio(Math.min(devicePixelRatio||1,phone?2:1.75)*fit);R.setSize(w,h,false);cam.aspect=w/h;const vw=phone?7.7:Math.max(12.2,5.5*w/h);cam.userData.d=vw/cam.aspect/2/Math.tan(cam.fov*Math.PI/360);cam.userData.x=phone?2.75:vw/2-4.15;const e=phone?4.55:Math.min(6.1,vw*.4);for(const c of coins)c.x+=e-E;E=e;belt.position.x=E-1.25;cam.updateProjectionMatrix();R.shadowMap.needsUpdate=true;draw(prev)};
 const tip=V(3.6,.7),G=V(),C=V(),A=V();
 function draw(T){const c=coins[0],at=calm||phase>.02&&phase<1.45,cy=BY+CR+.02,breath=Math.sin(T*1.9)*.02,sq=hop>0?Math.sin(hop*Math.PI)*.16:0;
  torso.scale.set(1-breath*.4,1+breath-sq*.25,1);pet.position.y=sq*1.1;head.position.y=HB.y+Math.sin(T*1.3)*.04;head.rotation.z=at?-.1:Math.sin(T*.8)*.05;
@@ -244,7 +257,7 @@ function draw(T){const c=coins[0],at=calm||phase>.02&&phase<1.45,cy=BY+CR+.02,br
  const lick=!calm&&c.k==='fake'&&phase>1&&phase<1.75;tongue.visible=lick;if(lick){const f=ease((phase-1)/.22);C.set(c.g.position.x,c.g.position.y+.1,.3);G.lerpVectors(tip,C,f);C.lerpVectors(tip,G,.5);C.y-=.3;tongue.set(tip,C,G,t=>.075*(1-t*.3))}
  const show=!c.gone&&!c.ate&&(phase>.6||calm)&&phase<2;if(show&&tagFor!==c)setTag(c);tag.visible=show;if(show){const z=calm?1:1+Math.exp(-(phase-.6)*9)*Math.cos((phase-.6)*22)*.5;tag.scale.set(tag.userData.w*z*1.05,.76*z,1);tag.position.set(c.g.position.x+.05,c.g.position.y+CR+.55,.5);tag.quaternion.copy(cam.quaternion);tag.rotateZ(.08)}
  lk[0]+=(look[0]-lk[0])*near(3.2);lk[1]+=(look[1]-lk[1])*near(3.2);const d=cam.userData.d,x=cam.userData.x;cam.position.set(x+lk[0]*1.6+(phone?.4:.8),3.1-lk[1]*.8,d);cam.lookAt(x,phone?1.95:2.02,0);key.position.set(x+2,9,7);key.target.position.set(x,0,0);key.target.updateMatrixWorld();R.render(S,cam)}
-function step(ms){raf=0;const T=ms/1e3,gap=T-prev,d=Math.min(.05,Math.max(0,gap));prev=T;dt=d;if(gap<.25){slow=slow*.96+gap*.04;if(slow>.0235&&fit>.66&&T>wait){fit=Math.max(.66,fit*.82);wait=T+1.5;slow=.016;size()}}odd^=1;if(odd)R.shadowMap.needsUpdate=true;const c=coins[0];
+function step(ms){raf=0;const T=ms/1e3,gap=T-prev,d=Math.min(.05,Math.max(0,gap));prev=T;dt=d;if(gap<.25){slow=slow*.96+gap*.04;if(slow>.0235&&fit>.76&&T>wait&&phase>0){fit=Math.max(.75,fit*.88);wait=T+1.5;slow=.016;size()}}odd^=1;if(odd)R.shadowMap.needsUpdate=true;const c=coins[0];
  if(phase===0&&c.x>E){vel+=(Math.min(3.3,(c.x-E)*4.2+.12)-vel)*near(7);const v=Math.min(c.x-E,d*vel);for(const k of coins)k.x-=v;beltT.offset.x+=v*34/24;if(c.x<=E+4e-3){phase=.03;vel=0}}else{phase+=d;
   if(c.k==='fake'&&phase>1.28&&!c.gone){const f=Math.min(1,(phase-1.28)/.42);c.ate=true;c.x=lerp(c.x,tip.x+.1,f*.3);c.y=lerp(c.y??BY+CR,tip.y,f*.3);c.z=lerp(c.z||0,tip.z,f*.3);c.g.rotation.z-=d*9;c.g.scale.setScalar(Math.max(.05,1-f*.88));if(f>=1){c.gone=true;c.g.visible=false;gulp=1;hop=1;burst(tip);dispatchEvent(new Event('snout:gulp'))}}
   if(c.k!=='fake'&&phase>1.5){const f=phase-1.5;c.spin=f*f*13;c.y=BY+CR+f*f*7;c.g.scale.setScalar(Math.max(.01,1-Math.max(0,f-.28)*2.9))}
@@ -292,7 +305,9 @@ function render(){const m={};for(const r of ROWS){const x=m[r[1]]||=[0,0];x[0]+=
  $('map').innerHTML=Object.entries(m).sort((a,b)=>b[1][0]-a[1][0]).slice(0,10).map(([t,[v,c]],ix)=>{const d=c/(v||1),z=Math.min(1,Math.abs(d)/12);return`<button data-s="${esc(t)}" aria-pressed="${t===stock}" style="--i:${ix};flex-grow:${Math.round(v/1e3)+1};--c:color-mix(in srgb,${d<0?'#ff7373':'#5fd692'} ${35+z*65}%,#fff4e3)"><span class="nm">${sic(t)}${esc(nm(t))}</span><small>${cash(v)}<br>${pct(d)}</small></button>`}).join('');
  const f=$('find').value.trim().toLowerCase(),k=+$('sort').value,l=ROWS.filter(r=>(!stock||r[1]===stock)&&(!f||r[0].toLowerCase().includes(f)||r[7]===f)).sort((a,b)=>b[k]-a[k]),n=l.length;$('more').hidden=n<=8;$('more').textContent=every?'Show fewer':`Show all ${n}`;if(!every)l.length=Math.min(n,8);
  $('list').innerHTML=l.map(r=>`<button data-o="${esc(r[7])}" aria-pressed="${r[7]===sel}"><i class="lg" style="--c:${hue(r[7])}">${esc(r[0].slice(0,3))}${pic(r[8])}</i><span><b>${esc(r[0])}</b><small>${esc(nm(r[1]))}</small></span><span class="r">${cash(r[k===3?5:k])}</span><span class="r ${r[3]<0?'no':'ok'}">${pct(r[3])}</span></button>`).join('')||'<p style="padding:20px 8px">No tokens match. Clear the search, or tap the lit tile again to see every stock.</p>';
- const t=[...ROWS].sort((a,b)=>b[6]-a[6]).slice(0,14).map(r=>`<span>${esc(r[0])} <span style="padding:0" class="${r[3]<0?'no':'ok'}">${pct(r[3])}</span></span>`).join('');$('tk').innerHTML=t+`<div style="display:contents" aria-hidden="true">${t}</div>`;
+ const tape=(id,l)=>{const h=l.join(''),e=$(id),k=Math.max(1,Math.ceil(9/l.length)),x=h.repeat(k),v=x+`<div style="display:contents" aria-hidden="true">${x}</div>`;if(e.src!==v){e.src=v;e.innerHTML=v}};
+ tape('tk',[...ROWS].sort((a,b)=>b[6]-a[6]).slice(0,14).map(r=>`<b class="it"><i class="lg" style="--c:${hue(r[7])}">${esc(r[0].slice(0,3))}${pic(r[8])}</i>${esc(r[0])}<small>vs ${esc(nm(r[1]))}</small><em class="${r[3]<0?'dn':''}">${r[3]<0?'\u25BC':'\u25B2'} ${Math.abs(r[3]).toFixed(1)}%</em></b>`));
+ tape('tk2',Object.entries(m).sort((a,b)=>b[1][0]-a[1][0]).slice(0,12).map(([t,[v]])=>`<b class="it">${sic(t)}${esc(nm(t))}<small>${cash(v)} in pools</small></b>`));
  $('src').textContent=live?'Live from DEX Screener. Only pools against official Coinbase stock contracts are listed. A listing is not an endorsement.':'Preview with saved figures from December 2026 via memestock.market. The live site refreshes from DEX Screener. A listing is not an endorsement.';report()}
 $('cf').onsubmit=e=>{e.preventDefault();check($('q').value)};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
