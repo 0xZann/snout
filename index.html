@@ -57,7 +57,7 @@ h1{font-size:clamp(47px,8.4vw,116px);line-height:.88}
 .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}code.c{display:block;font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--soft);margin-top:12px}.note{font-size:14px;color:var(--soft);margin-top:14px;max-width:86ch}
 </style>
 <div class="tapes"><div class="tick t1"><div id="tk"></div></div><div class="tick t2"><div id="tk2"></div></div></div>
-<div id="prog"></div><main>
+<main>
 <section id="pairs" style="position:relative"><span class="gc" data-k="0.12" style="right:-34px;top:3%;--s:120px;--d:9s" aria-hidden="true"><i></i></span><div class="w">
 <div class="top2"><h2>What's trading against stocks</h2><p>Bigger tile, more liquidity. Color is the average 24h move.</p></div>
 <div id="map"></div>
@@ -135,7 +135,7 @@ html,main{overflow-x:clip}body{background:#ff6f8e;color:var(--ink)}body::before{
 details{border-color:#1a121640}.wm{--x:0 1px 0 #d9446a,0 2px 0 #cd3d62,0 3px 0 #c0365a,0 4px 0 #b22f51,0 5px 0 #a42a49,0 6px 0 #952541,0 8px 0 #84203b;filter:none;color:#fff4e3;text-shadow:var(--x),0 22px 22px #0008;contain:layout}.wm i{box-shadow:var(--x),0 22px 22px #0006,inset 0 8px 0 #84203b}
 .tick div{will-change:transform}
 /* life */
-#prog{position:fixed;top:0;left:0;right:0;height:16px;z-index:20;pointer-events:none;overflow:hidden}#prog svg{width:100%;height:100%;display:block;will-change:transform;transform:translateX(-110%)}#prog b{display:none;position:absolute;left:9px;top:1.5px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 62% 52%,#1a1216 34%,#fff4e3 40%);opacity:0;transition:opacity .25s}
+
 .ants{height:74px;overflow:hidden;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;contain:strict}.ants::after{content:"";position:absolute;inset:auto 0 0;height:16px;opacity:.3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' fill='%231a1216'%3E%3Cg id='p'%3E%3Cellipse cx='14' cy='6' rx='4' ry='3'/%3E%3Ccircle cx='19' cy='3' r='1.5'/%3E%3Ccircle cx='20.500' cy='6' r='1.500'/%3E%3Ccircle cx='19' cy='9' r='1.500'/%3E%3C/g%3E%3Cuse href='%23p' x='32' y='5'/%3E%3C/svg%3E") repeat-x}
 .ants div{position:absolute;inset:0 0 0 -480px;animation:march 7.5s linear infinite;will-change:transform}.ants.b div{animation-direction:reverse}.ants i{position:absolute;inset:3px 0 auto;height:58px;background-repeat:repeat-x;background-size:480px 58px;opacity:0;animation:gait .44s steps(1) infinite}@keyframes march{to{transform:translate3d(480px,0,0)}}@keyframes gait{0%{opacity:1}25%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ants i:first-child{opacity:1}}
@@ -338,11 +338,6 @@ const h=document.querySelector('h1');let n=0;h.setAttribute('aria-label',h.textC
 addEventListener('snout:gulp',()=>{h.classList.remove('gulp');void h.offsetWidth;h.classList.add('gulp')});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);setTimeout(()=>e.target.classList.remove('in'),2200)}}),{threshold:.18});if(!calm)for(const s of document.querySelectorAll('#pairs,#tell'))io.observe(s);
 const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.getAnimations({subtree:true}).forEach(a=>e.isIntersecting?a.play():a.pause())),{rootMargin:'80px'});document.querySelectorAll('.ants,.gc,.wm,.tick').forEach(a=>vis.observe(a));
-/* scroll tongue: one shape that slides; positions are measured only on resize */
-const g=$('prog');g.innerHTML='<svg viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0-8V13C400 12 700 8 994 7.2Q1000 6.6 1000 4.6T994 2C700 0 400-7 0-8Z" fill="#c9173f"/><path d="M0 1.5C400 2 700 4 960 4.6" fill="none" stroke="#8f0c2b" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg><b></b>';const sn=g.firstChild,ey=g.lastChild,cs=[...document.querySelectorAll('.gc')];let W=0,HH=0,MX=1,q=0,cur=0,was=0;
-const gauge=()=>{W=document.documentElement.clientWidth;HH=innerHeight;MX=Math.max(1,document.documentElement.scrollHeight-HH);for(const c of cs){const r=c.parentElement.getBoundingClientRect();c.mid=r.top+scrollY+r.height/2}go()};
-const glide=t=>{q=0;const y=scrollY,to=Math.min(1,y/MX),d=Math.min(.05,(t-was)/1e3||.016);was=t;cur=calm?to:cur+(to-cur)*(1-Math.exp(-d*12));sn.style.transform=`translate3d(${(cur*(W-14)+14-W-(cur<.004?40:0)).toFixed(1)}px,0,0)`;ey.style.opacity=cur>.012?1:0;if(!calm&&W>760)for(const c of cs)c.style.transform=`translate3d(0,${((c.mid-y-HH/2)*-c.dataset.k).toFixed(1)}px,0)`;if(Math.abs(to-cur)>4e-4)go()},go=()=>{if(!q)q=requestAnimationFrame(glide)};
-addEventListener('scroll',go,{passive:true});const gr=new ResizeObserver(gauge);gr.observe(document.body);addEventListener('resize',gauge);gauge();
 document.addEventListener('input',e=>{if(e.target.id==='amt'&&!calm){const o=$('got');o.classList.remove('bump');void o.offsetWidth;o.classList.add('bump')}})}
 load();setInterval(load,18e4);
 }
