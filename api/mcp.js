@@ -46,7 +46,12 @@ const RUN = {
   },
   async list_fakes({ limit }) {
     const n = Math.min(24, Math.max(1, Math.floor(Number(limit)) || 10));
-    const h = await cached('hunt', 300e3, async () => { const r = await fetch('https://snout.lol/api/hunt', { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('hunt ' + r.status); return r.json(); });
+    const pull = (q, ms) => fetch('https://snout.lol/api/hunt' + q, { signal: AbortSignal.timeout(ms) }).then(r => { if (!r.ok) throw new Error('hunt ' + r.status); return r.json(); });
+    const h = await cached('hunt', 300e3, async () => {
+      const m = await pull('', 20000), more = await Promise.allSettled(Array.from({ length: m.parts || 0 }, (_, i) => pull('?p=' + i, 3000))), all = new Map(m.fakes.map(x => [x.ad, x]));
+      for (const p of more) if (p.status === 'fulfilled') { m.checked = m.checked.concat(p.value.checked); for (const x of p.value.fakes) all.set(x.ad, x); }
+      return { ...m, total: Math.max(m.total, all.size), fakes: [...all.values()].sort((x, y) => y.shown - x.shown) };
+    });
     const f = h.fakes.slice(0, n).map(x => ({ ticker: x.s + 'c', address: x.ad, pool_shows_usd: Math.round(x.shown), real_money_usd: Math.round(x.real * 100) / 100 }));
     return [`Snout last found ${h.total} fakes across ${h.checked.length} tickers, at ${new Date(h.at).toISOString()}. It does not search every ticker, so a token missing here is not proven real.\n` + f.map(x => `${x.ticker} ${x.address}: pool shows ${usd(x.pool_shows_usd)}, real money ${usd(x.real_money_usd)}`).join('\n'), { total: h.total, checked_at: new Date(h.at).toISOString(), fakes: f }];
   }

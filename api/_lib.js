@@ -31,10 +31,12 @@ export function row(p, by) {
 // Is this token wearing a Coinbase ticker? Copies hide behind spaces and invisible characters.
 // A plain "FC" is not Ford's "Fc", so a different letter case only counts when the name also claims the stock.
 const bare = x => String(x).normalize('NFKC').replace(/[^\p{L}\p{N}.]/gu, '');
+// One and two letter tickers ("Cc", "AIc") are too easy to hit by accident, so they need the name as well.
+const brand = x => String(x).toLowerCase().replace(/^the /, '').split(/[ ,.]/)[0];
 export function twin(token, list) {
-  const s = bare(token.symbol), n = String(token.name || '').toLowerCase();
-  return list.find(x => s === x[0] + 'c')
-    || list.find(x => s.toLowerCase() === (x[0] + 'c').toLowerCase() && (n.includes('coinbase') || n.includes(String(x[1]).split(/[ ,]/)[0].toLowerCase())))
+  const s = bare(token.symbol), n = String(token.name || '').toLowerCase(), claims = x => n.includes('coinbase') || (brand(x[1]).length > 2 && new RegExp('(^|[^a-z0-9])' + brand(x[1]).replace(/[^a-z0-9]/g, '.')).test(n));
+  return list.find(x => s === x[0] + 'c' && (x[0].length > 2 || claims(x)))
+    || list.find(x => s.toLowerCase() === (x[0] + 'c').toLowerCase() && claims(x))
     || null;
 }
 // What a pool shows against what is really in it: the other side only, never the token's own supply.
