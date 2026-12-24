@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     const [t, d] = SAY[v.k](v), set = (k, val) => { out = out.replace(new RegExp(`(<meta (?:property|name)="${k}" content=")[^"]*`), (_, h) => h + val.replace(/&/g, '&amp;').replace(/"/g, '&quot;')); };
     set('og:title', `${t} | Snout`); set('og:description', d); set('description', d);
     set('og:image', `https://snout.lol/api/card?a=${a}`); set('og:url', `https://snout.lol/check/${a}`);
-    out = out.replace('<title>Snout</title>', `<title>${t} | Snout</title>`).replace('<link rel="canonical" href="https://snout.lol/">', `<link rel="canonical" href="https://snout.lol/check/${a}">`);
+    out = out.replace(/<title>[^<]*<\/title>/, () => `<title>${t} | Snout</title>`).replace('<link rel="canonical" href="https://snout.lol/">', `<link rel="canonical" href="https://snout.lol/check/${a}">`);
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', v ? 'public, s-maxage=300, stale-while-revalidate=3600' : 'no-store');
