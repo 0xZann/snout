@@ -3,6 +3,15 @@
   {
    "source": "/:s(feed|hunt|pairs|tell|token|faq)",
    "destination": "/index.html"
+  },
+  {
+   "source": "/check/:a",
+   "destination": "/api/page?a=:a"
   }
- ]
+ ],
+ "functions": {
+  "api/page.js": {
+   "includeFiles": "index.html"
+  }
+ }
 }

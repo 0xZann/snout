@@ -53,3 +53,17 @@ export function money(pairs, address) {
   return m;
 }
 export const search = q => get('https://api.dexscreener.com/latest/dex/search?q=' + encodeURIComponent(q));
+
+// One answer about one contract, for link previews. Throws when a source is down, so nothing is ever called fake or safe by accident.
+export async function verdict(a) {
+  const [list, ps] = await Promise.all([stocks(), pools(a)]);
+  if (!list.length) throw new Error('Empty list');
+  const by = new Map(list.map(s => [s[2], s[0]])), pairs = ps || [];
+  if (by.has(a)) return { k: 'real', t: by.get(a) + 'c' };
+  const self = pairs.flatMap(p => [p.baseToken, p.quoteToken]).find(t => t.address.toLowerCase() === a), copy = self && twin(self, list);
+  if (copy) return { k: 'fake', t: copy[0] + 'c', ...money(pairs, a) };
+  const hit = pairs.map(p => row(p, by)).filter(r => r && r[7] === a).sort((x, y) => y[5] - x[5])[0];
+  return hit ? { k: 'pair', t: hit[1] + 'c', shown: hit[5] } : { k: 'none' };
+}
+export const usd = v => v >= 1e9 ? "$" + (v / 1e6).toFixed(0) + "M" : v < 100 ? "$" + v.toFixed(2) : "$" + Math.round(v).toLocaleString("en-US");
+export const address = q => { const a = String(q || '').toLowerCase(); return /^0x[0-9a-f]{40}$/.test(a) ? a : ''; };
