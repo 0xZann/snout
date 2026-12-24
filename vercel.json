@@ -1,8 +1,12 @@
 {
  "rewrites": [
   {
-   "source": "/:s(feed|hunt|pairs|tell|token|faq)",
+   "source": "/:s(feed|hunt|ai|pairs|tell|token|faq)",
    "destination": "/index.html"
+  },
+  {
+   "source": "/mcp",
+   "destination": "/api/mcp"
   },
   {
    "source": "/check/:a",
