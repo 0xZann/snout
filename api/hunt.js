@@ -12,10 +12,10 @@ export default async function handler(req, res) {
     const queue = part < 0 ? main : rest.slice(part * SIZE, (part + 1) * SIZE);
     if (!queue.length) return res.status(404).json({ error: 'No such part' });
     const total = queue.length;
-    await Promise.all(Array.from({ length: part < 0 ? 6 : 3 }, async () => {
+    await Promise.all(Array.from({ length: part < 0 ? 6 : 2 }, async () => {
       for (let t; (t = queue.shift());) {
         try {
-          const ps = ((await search(t + 'c')).pairs || []).filter(p => p.chainId === 'base');
+          const ps = ((await search(t + 'c').catch(() => new Promise(r => setTimeout(r, 2500)).then(() => search(t + 'c')))).pairs || []).filter(p => p.chainId === 'base');
           checked.push(t);
           for (const p of ps) for (const k of [p.baseToken, p.quoteToken]) {
             const a = k.address.toLowerCase();
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     if (checked.length < total / 2) throw new Error('Too few answers');
     const fakes = [...found].map(([ad, f]) => ({ s: f.s, ad, name: f.name, ...money([...f.pairs.values()], ad) })).sort((a, b) => b.shown - a.shown);
     last[part] = { at: Date.now(), parts, all: list.length, checked, total: fakes.length, fakes: fakes.slice(0, 40) };
-    res.setHeader('Cache-Control', `s-maxage=${part < 0 ? 1800 : 21600}, stale-while-revalidate=86400`);
+    res.setHeader('Cache-Control', `s-maxage=${part < 0 ? 1800 : checked.length < total * .9 ? 600 : 21600}, stale-while-revalidate=86400`);
     res.status(200).json(last[part]);
   } catch (e) {
     if (last[part]) { res.setHeader('Cache-Control', 's-maxage=60'); return res.status(200).json(last[part]); }

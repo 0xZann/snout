@@ -466,7 +466,7 @@ window.snoutFakes=()=>[...mine,...HUNT.fakes];
 const show=()=>{HUNT.fakes.sort((a,b)=>b.shown-a.shown);chat();fill();for(const b of B)b.k=art(b.c,b.me);still=0;go();plan();cases();document.documentElement.classList.remove('wait-h')};
 cases();if(HOSTED){setTimeout(()=>document.documentElement.classList.remove('wait-h'),9e3);fetch('/api/hunt').then(r=>r.ok?r.json():Promise.reject()).then(async x=>{if(!Array.isArray(x.fakes))return;HUNT=x;show();
  /* then the rest of Coinbase's list, one part at a time */
- for(let p=0;p<(x.parts||0);p++)try{const r=await fetch('/api/hunt?p='+p);if(!r.ok)continue;const y=await r.json(),has=new Set(HUNT.fakes.map(f=>f.ad)),add=y.fakes.filter(f=>!has.has(f.ad));HUNT.checked=[...HUNT.checked,...y.checked];HUNT.fakes.push(...add);HUNT.total+=add.length;if(add.length)show();else cases()}catch(e){}}).catch(()=>{})}}
+ const rest=ms=>new Promise(r=>setTimeout(r,ms));for(let p=0;p<(x.parts||0);p++)try{const t=Date.now();let r=await fetch('/api/hunt?p='+p);if(!r.ok){await rest(15e3);r=await fetch('/api/hunt?p='+p)}if(!r.ok)continue;if(Date.now()-t>1500)await rest(6e3);const y=await r.json(),has=new Set(HUNT.fakes.map(f=>f.ad)),add=y.fakes.filter(f=>!has.has(f.ad));HUNT.checked=[...HUNT.checked,...y.checked];HUNT.fakes.push(...add);HUNT.total+=add.length;if(add.length)show();else cases()}catch(e){}}).catch(()=>{})}}
 load();setInterval(load,18e4);
 }
 </script>
