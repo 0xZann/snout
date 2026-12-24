@@ -1,0 +1,8 @@
+{
+ "rewrites": [
+  {
+   "source": "/:s(feed|hunt|pairs|tell|token|faq)",
+   "destination": "/index.html"
+  }
+ ]
+}
