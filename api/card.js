@@ -2,7 +2,7 @@ import { deflateSync, inflateSync, crc32 } from 'node:zlib';
 import { verdict, usd, address } from './_lib.js';
 import art from './_art.js';
 
-const W = 1200, H = 630, CREAM = [255, 240, 220], PINK = [255, 111, 142], INK = [26, 18, 22], cache = {};
+const W = 1200, H = 630, CREAM = [255, 240, 220], PINK = [250, 103, 27], INK = [26, 18, 22], cache = {};
 const unpack = s => inflateSync(Buffer.from(s, 'base64'));
 function background(k) {
   const d = Buffer.from(cache[k] ||= unpack(art.bg[k]));
