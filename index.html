@@ -225,6 +225,7 @@ h1 span{display:inline-block;transform-origin:50% 100%}h1.gulp span{animation:ju
 .it::after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#fa671b;margin-left:12px}
 @media(hover:none){.tick:hover div{animation-play-state:running}}@media(min-width:900px){.it{font-size:23px;padding-block:14px}.tapes{height:216px}.t1{top:24px;transform:rotate(-1.3deg)}.t2{top:104px;transform:rotate(1deg)}}
 </style>
+<style>.rays,.drift{position:fixed;z-index:-2;pointer-events:none}.drift{inset:0;width:100%;height:100%}.rays{left:62%;top:30%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(#fff0dc 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 4%,transparent 62%);mask:radial-gradient(circle,#000 4%,transparent 62%);opacity:.1;animation:raysturn 160s linear infinite;will-change:transform}@keyframes raysturn{to{transform:rotate(360deg)}}</style>
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -482,6 +483,23 @@ const show=()=>{HUNT.fakes.sort((a,b)=>b.shown-a.shown);chat();fill();for(const 
 cases();if(HOSTED){setTimeout(()=>document.documentElement.classList.remove('wait-h'),9e3);fetch('/api/hunt').then(r=>r.ok?r.json():Promise.reject()).then(async x=>{if(!Array.isArray(x.fakes))return;HUNT=x;show();
  /* then the rest of Coinbase's list, one part at a time */
  const rest=ms=>new Promise(r=>setTimeout(r,ms));for(let p=0;p<(x.parts||0);p++)try{const t=Date.now();let r=await fetch('/api/hunt?p='+p);if(!r.ok){await rest(15e3);r=await fetch('/api/hunt?p='+p)}if(!r.ok)continue;if(Date.now()-t>1500)await rest(6e3);const y=await r.json(),has=new Set(HUNT.fakes.map(f=>f.ad)),add=y.fakes.filter(f=>!has.has(f.ad));HUNT.checked=[...HUNT.checked,...y.checked];HUNT.fakes.push(...add);HUNT.total+=add.length;if(add.length)show();else cases()}catch(e){}dispatchEvent(new Event('snout:known'))}).catch(()=>{})}}
+/* backdrop: slow light rays, half-eaten coins drifting up, and his paw prints crossing the page */
+{const d=document,rays=d.createElement('div'),cv=d.createElement('canvas');rays.className='rays';cv.className='drift';for(const e of[rays,cv]){e.setAttribute('aria-hidden','true');d.body.append(e)}
+const g=cv.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a);let W=0,H=0,k=1,coins=[],trails=[],raf=0,last=0,nextTrail=.6,T=0;
+const sprite=(()=>{const c=d.createElement('canvas');c.width=c.height=160;const q=c.getContext('2d');q.fillStyle='#fff0dc';q.beginPath();q.arc(80,80,72,0,7);q.fill();q.globalCompositeOperation='destination-out';q.lineWidth=5;q.beginPath();q.arc(80,80,55,0,7);q.stroke();for(const [x,y,r] of[[140,18,24],[116,6,18],[156,44,19],[126,34,17]]){q.beginPath();q.arc(x,y,r,0,7);q.fill()}q.globalCompositeOperation='source-over';return c})();
+const spawn=(c,any)=>Object.assign(c,{x:R(0,W),y:any?R(0,H):H+90,z:R(.35,1),r:R(0,6.3),v:R(-.22,.22),s:R(0,6.3)});
+const size=()=>{W=innerWidth;const h=innerHeight;if(coins.length&&W===cv._w&&Math.abs(h-H)<140)return;H=h;cv._w=W;k=Math.min(devicePixelRatio||1,1.5);cv.width=W*k;cv.height=H*k;const n=W<700?7:14;coins=Array.from({length:n},()=>spawn({},1));draw(0)};
+const paw=(x,y,a,s,o)=>{g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=o;g.beginPath();g.ellipse(0,0,s*.52,s*.44,0,0,7);for(const [px,py] of[[.52,-.5],[.78,-.17],[.78,.17],[.52,.5]]){g.moveTo(px*s+s*.2,py*s);g.ellipse(px*s,py*s,s*.2,s*.15,0,0,7)}g.fill();g.restore()};
+const trail=()=>{const l=Math.random()<.5,y=R(.12,.9)*H,a=(l?0:Math.PI)+R(-.35,.35);trails.push({x:l?-30:W+30,y,a,t:0,b:R(-.05,.05),s:W<700?17:24})};
+const draw=dt=>{g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);const sy=scrollY;
+ for(const c of coins){c.y-=dt*(9+16*c.z);c.r+=dt*c.v;const y=((c.y-sy*.05*c.z+90)%(H+180)+H+180)%(H+180)-90,x=c.x+Math.sin(T*.35+c.s)*22,s=(W<700?44:66)*c.z+16;g.save();g.translate(x,y);g.rotate(c.r);g.globalAlpha=.07+.09*c.z;g.drawImage(sprite,-s/2,-s/2,s,s);g.restore()}
+ g.fillStyle='#8a2f00';
+ for(const t of trails){t.t+=dt;const gap=t.s*2.1,n=Math.ceil((Math.hypot(W,H)+60)/gap);let x=t.x,y=t.y,a=t.a,live=false;for(let i=0;i<n;i++){const age=t.t-i*.24;if(age<0){live=true;break}x+=Math.cos(a)*gap;y+=Math.sin(a)*gap;a+=t.b*.5;if(age<5){live=true;const o=.2*Math.min(1,age*7)*Math.min(1,(5-age)/2.5),q=i%2?1:-1;paw(x-Math.sin(a)*q*t.s*.55,y+Math.cos(a)*q*t.s*.55,a,t.s*(1+Math.max(0,.25-age)*1.2),o)}}t.dead=!live}
+ trails=trails.filter(t=>!t.dead);
+ if(!calm&&(nextTrail-=dt)<0){trail();nextTrail=R(4.5,8)}};
+const loop=n=>{raf=requestAnimationFrame(loop);if(n-last<31)return;const dt=Math.min(.08,(n-last)/1e3);last=n;T+=dt;draw(dt)};
+const go=()=>{cancelAnimationFrame(raf);if(!calm&&!d.hidden){last=performance.now();raf=requestAnimationFrame(loop)}};
+size();addEventListener('resize',size,{passive:true});d.addEventListener('visibilitychange',go);go()}
 load();setInterval(load,18e4);
 }
 </script>
