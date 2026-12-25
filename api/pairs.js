@@ -2,6 +2,8 @@ import { stocks, pools, batch, row } from './_lib.js';
 
 // Asked one by one, since these hold nearly all stock-paired pools.
 const FIRST = 'ANT NVDA AMZN AAPL META SPCX GOOGL MSTR TSLA MU MSFT IQQ AVGO SKHY AMD HOOD PLTR GME CRCL INTC TTWO NFLX ORCL COIN BMNR RKLB CRWV SMCI SNDK AMC'.split(' ');
+// DEX Screener returns at most 30 pools per stock, so Snout's own small pool can fall off the end. Same rules apply to it.
+const OWN = '0x9237b9daaaf167b5008f327e2c7795e621eecccc';
 let last = null;
 
 const each = async (list, n, f) => {
@@ -23,9 +25,12 @@ export default async function handler(req, res) {
     const top = FIRST.map(t => list.find(s => s[0] === t)).filter(Boolean), rest = list.filter(s => !top.includes(s)), groups = [];
     for (let i = 0; i < rest.length; i += 30) groups.push(rest.slice(i, i + 30).map(s => s[2]).join(','));
     await each(top, 6, s => pools(s[2]).then(add).catch(note));
+    await pools(OWN).then(add).catch(note);
     await each(groups, 4, g => batch(g).then(add).catch(note));
     if (!best.size) throw new Error('No pairs came back');
     last = { stocks: list, rows: [...best.values()].sort((a, b) => b[5] - a[5]).slice(0, 80) };
+    const own = best.get(OWN);
+    if (own && !last.rows.includes(own)) last.rows[last.rows.length - 1] = own;
     res.setHeader('Cache-Control', 's-maxage=180, stale-while-revalidate=86400');
     res.status(200).json(last);
   } catch (e) {
