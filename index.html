@@ -290,7 +290,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 let live=false,stock='',sel='',every=false,amt=250;
 const cash=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v),price=v=>'$'+(v>=1?v.toLocaleString('en-US',{maximumFractionDigits:2}):v.toFixed(Math.min(12,3-Math.floor(Math.log10(v||1))))),pct=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(1)+'%',co=t=>STOCKS.find(s=>s[0]===t),KNOWN=Object.fromEntries(STOCKS.map(s=>[s[0],s[1]])),nm=t=>KNOWN[t]||(co(t)?.[1]||t).replace(/^The /,'').replace(/,? (Inc|Incorporated|Corp|Corporation|Company|Co|PBC|plc|Plc|Ltd|Limited|Holdings|Group|N\.V|S\.A|SE|AG)\b\.?/g,'').replace(/[,.\s]+$/,'')||t,
 /* our own copy of the official icon; not available in a preview without the server */
-HOSTED=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname),icon=t=>HOSTED&&/^[A-Z.]+$/.test(t)?'/api/logo?s='+encodeURIComponent(t):'';
+HOSTED=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname),icon=t=>HOSTED&&/^[A-Z.]+$/.test(t)?'/api/logo?v=3&s='+encodeURIComponent(t):'';
 /* logos arrive with live data; a broken one removes itself and leaves the initials */
 const pic=u=>/^(https:\/\/|\/api\/logo\?)/.test(u||'')?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'',sic=t=>{const p=pic(icon(t));return p?`<span class="lg">${p}</span>`:''};
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.parentNode?.classList.contains('lg')){const g=i.parentNode;i.remove();if(!g.textContent)g.remove()}},true);
