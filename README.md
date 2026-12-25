@@ -1,10 +1,10 @@
 # Snout
 
-A hound that sniffs out fake tokenized stocks on Robinhood Chain.
+A hound that sniffs out fake tokenized stocks on Base.
 
 - `index.html` is the whole site
-- `api/pairs.js` lists tokens paired with official Robinhood stocks
+- `api/pairs.js` lists tokens paired with official Coinbase stocks
 - `api/check.js` checks a single contract
-- Data comes from Robinhood's public stock list and DEX Screener, no API keys needed
+- Data comes from Coinbase's public stock list and DEX Screener, no API keys needed
 
-Independent project. Not affiliated with Anthropic, Robinhood or Base.
+Independent project. Not affiliated with Anthropic, Coinbase or Base.

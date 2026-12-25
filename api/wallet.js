@@ -1,7 +1,7 @@
-// Which official stocks and which known fakes does a wallet hold? Asks Robinhood Chain itself, through Multicall3. Nothing is stored.
+// Which official stocks and which known fakes does a wallet hold? Asks Base itself, through Multicall3. Nothing is stored.
 import { stocks, address } from './_lib.js';
 
-const RPC = ['https://rpc.mainnet.chain.robinhood.com', 'https://robinhood-rpc.publicnode.com', 'https://robinhood.drpc.org'];
+const RPC = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.drpc.org', 'https://1rpc.io/base'];
 const MULTI = '0xca11bde05977b3631167028862be2a173976ca11';
 const word = n => BigInt(n).toString(16).padStart(64, '0');
 
@@ -55,9 +55,9 @@ export default async function handler(req, res) {
     const ask = '70a08231' + word('0x' + a.slice(2)), [own, ...bal] = await read([[a, '313ce567'], ...all.map(t => [t, ask])]), person = own === null; // every token answers decimals(); wallets, smart ones included, don't
     if (bal.slice(0, list.length).filter(x => x === null).length > list.length / 2) throw new Error('Too few answers');
     const hits = all.map((t, i) => [t, bal[i]]).filter(([, v]) => v), dec = hits.length ? await read(hits.map(([t]) => [t, '313ce567'])) : [];
-    const name = new Map(list.map(s => [s[2], s])), amount = (v, d) => { const k = Number(d ?? 18n); return k > 40 ? 0 : Number(v) / 10 ** k; };
+    const name = new Map(list.map(s => [s[2], s[0]])), amount = (v, d) => { const k = Number(d ?? 18n); return k > 40 ? 0 : Number(v) / 10 ** k; };
     const real = [], fake = [];
-    hits.forEach(([t, v], i) => (known.has(t) ? real.push({ t: name.get(t)[0], ad: t, n: amount(v, dec[i]) * name.get(t)[4] }) : fake.push({ ad: t, n: amount(v, dec[i]) })));
+    hits.forEach(([t, v], i) => (known.has(t) ? real.push({ t: name.get(t) + 'c', ad: t, n: amount(v, dec[i]) }) : fake.push({ ad: t, n: amount(v, dec[i]) })));
     res.status(200).json({ person, real, fake, stocks: list.length, fakes: all.length - list.length });
   } catch (e) {
     res.status(502).json({ error: 'Could not read the wallet' });

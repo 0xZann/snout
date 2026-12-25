@@ -1,6 +1,6 @@
 import { stocks, search, twin, money } from './_lib.js';
 
-const FIRST = 'ANT NVDA GME TSLA SPCX AAPL META GOOGL MSFT AMZN COIN MSTR SPY PLTR AMD HIMS CRCL MU INTC NFLX QQQ AVGO SNDK RKLB CRWV AMC BMNR ORCL SKHY DJT'.split(' ');
+const FIRST = 'ANT NVDA TSLA AAPL META GOOGL MSFT AMZN SPCX COIN MSTR HOOD PLTR AMD GME CRCL NFLX MU AVGO INTC ORCL IQQ SKHY TTWO BMNR RKLB CRWV SMCI SNDK AMC'.split(' ');
 const SIZE = 45; // tickers per extra part; each part is cached on its own
 const last = {};
 
@@ -15,9 +15,7 @@ export default async function handler(req, res) {
     await Promise.all(Array.from({ length: part < 0 ? 6 : 2 }, async () => {
       for (let t; (t = queue.shift());) {
         try {
-          const s0 = list.find(s => s[0] === t), ps = [];
-          // once by ticker, once by company name: each search only returns the 30 biggest pools
-          for (const q of new Set([t, s0[1].replace(/^The /, '').split(/[ ,]/)[0]])) ps.push(...((await search(q + ' robinhood')).pairs || []).filter(p => p.chainId === 'robinhood'));
+          const ps = ((await search(t + 'c')).pairs || []).filter(p => p.chainId === 'base');
           checked.push(t);
           for (const p of ps) for (const k of [p.baseToken, p.quoteToken]) {
             const a = k.address.toLowerCase();
