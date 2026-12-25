@@ -423,7 +423,7 @@ const wallet=async(a,id,again)=>{if(!again)tell('Sniffing the wallet','Going thr
  const ul=document.createElement('ul');ul.className='hold';ul.innerHTML=[...w.fake.map(f=>({...f,t:(known.find(k=>k.ad===f.ad)?.s||'?')+'c',x:1})),...w.real].map(f=>`<li><b class="${f.x?'x':''}">${f.x?'Fake':'Real'}</b><span>${esc(f.t)}<small>\u2026${f.ad.slice(-4)}</small></span><em>${qty(f.n)}</em></li>`).join('');$('res').append(ul);
  post(n)}catch(e){if(id===ask&&!again)tell("Couldn't read that right now",'If that was a wallet, Base did not answer. Try again in a minute.')}};
 function post(n){const d=document.createElement('div');d.className='pass';d.innerHTML=`<a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(n?`Snout went through my wallet on Base and found ${n} fake stock${n===1?'':'s'}.\n\nCheck yours:`:`Snout went through my wallet on Base. No fake stocks.\n\nCheck yours:`)}&url=${encodeURIComponent('https://snout.lol')}">Post on X</a>`;$('res').append(d)}
-async function check(raw){const id=++ask,q=raw.trim(),l=q.toLowerCase();if(!q)return tell('Nothing to sniff yet','Paste a contract or a wallet address from Base, or type a ticker such as TSLA.');
+async function check(raw){if(check.n)document.title='Snout | Fake Stock Checker on Base';check.n=1;const id=++ask,q=raw.trim(),l=q.toLowerCase();if(!q)return tell('Nothing to sniff yet','Paste a contract or a wallet address from Base, or type a ticker such as TSLA.');
  const s=STOCKS.find(s=>s[2]===l||s[0].toLowerCase()===l||s[0].toLowerCase()+'c'===l||s[1].toLowerCase()===l);
  if(s){feed({t:s[0]+'c',tail:s[2].slice(-4),k:'real'});return tell(l.startsWith('0x')?`Real. That's ${nm(s[0])}.`:`This is the real ${s[0]}c`,l.startsWith('0x')?"The contract is on Coinbase's list.":'Tickers can be copied, so compare the full contract:',s[2]),passOn(s[2],`Snout checked this ${s[0]}c on Base. It's the real one.`)}
  const r=ROWS.find(r=>r[7]===l||r[0].toLowerCase()===l);if(r)return found(r);
@@ -467,7 +467,7 @@ let art;
 /* feed */
 {const gut=$('gut'),cv=gut.querySelector('canvas'),g=cv.getContext('2d'),hd=gut.querySelector('.hd'),z0=0;
 const W=440,H=590,CX=220,CY=392,BR=164;
-const m2=v=>v<1e3?'$'+v.toFixed(2):cash(v),full=v=>'$'+Math.round(v).toLocaleString('en-US');
+const m2=v=>v<1e3?'$'+v.toFixed(2):cash(v),full=v=>'$'+(v<100?v.toFixed(2):Math.round(v).toLocaleString('en-US'));
 /* two finds checked by hand on 23 December 2026, shown until the live hunt answers */
 let HUNT={at:0,checked:[],total:2,fakes:[{s:'META',ad:'0xa639fc3354654d8f10ddf285e622d5990ad8e9f6',name:'Meta Digital Inc Network (METAc)',shown:184691,real:.61,buys:2,sells:0,at:1797659798e3},{s:'ANT',ad:'0x3d3637415d3981bde5a9fac81f7112dc9067d1af',name:'Anthropic Coinbase (ANTc)',shown:76216,real:1.28,buys:2,sells:0,at:1795113120e3}]};
 const coin=f=>({...f,t:f.s+'c'}),mine=[],inside=c=>`Its pool shows ${full(c.shown)}. The real money in it is ${m2(c.real)}.`;
