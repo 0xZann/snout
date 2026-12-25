@@ -14,11 +14,11 @@ const kind = b => {
 export default async function handler(req, res) {
   const s = String(req.query.s || '').toUpperCase();
   if (!/^[A-Z]{1,6}(\.[A-Z])?$/.test(s)) return res.status(400).json({ error: 'Bad ticker' });
-  // Robinhood's own logo first; some are missing there, so fall back to another public copy of the same company icon
+  // Robinhood's images are its own feather for most stocks, so ask for the company icon first
   let r, body, type;
   try {
     const own = (await stocks().catch(() => [])).find(x => x[0] === s)?.[3];
-    for (const url of [own, `https://api.coinbase.com/v1/tokenized-stocks/images/${s}c.png`]) {
+    for (const url of [`https://api.coinbase.com/v1/tokenized-stocks/images/${s}c.png`, own]) {
       if (!/^https:\/\/(cdn\.robinhood\.com|api\.coinbase\.com)\//.test(url || '')) continue;
       r = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { Accept: 'image/*,*/*;q=0.8', 'User-Agent': 'Mozilla/5.0 (compatible; Snout/1.0)' } });
       body = Buffer.from(await r.arrayBuffer());
