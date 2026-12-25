@@ -7,7 +7,20 @@ const get = async u => {
   return r.json();
 };
 
-export async function stocks() {
+// One question at a time per source: everyone asking within the same moment shares the answer,
+// and if a source is briefly down, the last good answer is used instead of an error.
+const kept = new Map();
+export async function keep(key, fresh, spare, ask) {
+  const k = kept.get(key), now = Date.now();
+  if (k && k.v !== undefined && now - k.at < fresh) return k.v;
+  if (k?.busy) return k.busy;
+  const e = k || {};
+  if (!k) { if (kept.size > 800) for (const [q, x] of kept) if (q !== 'stocks' && !x.busy) { kept.delete(q); if (kept.size < 600) break; } kept.set(key, e); }
+  e.busy = ask().then(v => { e.v = v; e.at = Date.now(); return v; }).catch(err => { if (e.v !== undefined && now - e.at < spare) return e.v; if (e.v === undefined) kept.delete(key); throw err; }).finally(() => { e.busy = null; });
+  return e.busy;
+}
+export const stocks = () => keep('stocks', 600e3, 864e5, allStocks);
+async function allStocks() {
   const out = [];
   let next = '';
   for (let i = 0; i < 10; i++) {
@@ -16,9 +29,11 @@ export async function stocks() {
     next = d.next_page_token;
     if (!next) break;
   }
+  if (out.length < 100) throw new Error('Short list');
   return out;
 }
-export const pools = address => get(DEX + address);
+const again = async u => { try { return await get(u); } catch (e) { if (!/ (429|5\d\d)$/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 500 + Math.random() * 700)); return get(u); } };
+export const pools = address => keep(address, 45e3, 600e3, () => again(DEX + address));
 export const batch = addresses => get('https://api.dexscreener.com/tokens/v1/base/' + addresses);
 
 // Row: ticker, stock, price, 24h change, market cap, liquidity, 24h volume, address, logo

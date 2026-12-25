@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     const self = ps.flatMap(p => [p.baseToken, p.quoteToken]).find(t => t.address.toLowerCase() === a);
     const copy = self && !by.has(a) ? twin(self, list) : null;
     const hit = ps.map(p => row(p, by)).filter(r => r && r[7] === a).sort((x, y) => y[5] - x[5])[0] || null;
-    res.setHeader('Cache-Control', 's-maxage=60');
+    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=600');
     res.status(200).json({ fake: copy ? copy[0] + 'c' : null, row: hit, seen: self ? self.symbol : null, money: copy ? { ...money(ps, a), name: self.name } : null });
   } catch {
     res.status(502).json({ error: 'Could not check' });
