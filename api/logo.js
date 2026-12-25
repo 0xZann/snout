@@ -1,3 +1,5 @@
+import { stocks } from './_lib.js';
+
 // Serves official stock icons from our own domain, so the 3D coins can draw them.
 const kind = b => {
   const h = b.subarray(0, 12).toString('latin1');
@@ -12,10 +14,17 @@ const kind = b => {
 export default async function handler(req, res) {
   const s = String(req.query.s || '').toUpperCase();
   if (!/^[A-Z]{1,6}(\.[A-Z])?$/.test(s)) return res.status(400).json({ error: 'Bad ticker' });
-  const url = `https://api.coinbase.com/v1/tokenized-stocks/images/${s}c.png`;
+  // Robinhood's own logo first; some are missing there, so fall back to another public copy of the same company icon
+  let r, body, type;
   try {
-    const r = await fetch(url, { headers: { Accept: 'image/*,*/*;q=0.8', 'User-Agent': 'Mozilla/5.0 (compatible; Snout/1.0)' } });
-    const body = Buffer.from(await r.arrayBuffer()), type = r.ok && kind(body);
+    const own = (await stocks().catch(() => [])).find(x => x[0] === s)?.[3];
+    for (const url of [own, `https://api.coinbase.com/v1/tokenized-stocks/images/${s}c.png`]) {
+      if (!/^https:\/\/(cdn\.robinhood\.com|api\.coinbase\.com)\//.test(url || '')) continue;
+      r = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { Accept: 'image/*,*/*;q=0.8', 'User-Agent': 'Mozilla/5.0 (compatible; Snout/1.0)' } });
+      body = Buffer.from(await r.arrayBuffer());
+      if ((type = r.ok && kind(body))) break;
+    }
+    if (!r) throw new Error('No source');
     if (!type) {
       res.setHeader('Cache-Control', 's-maxage=60');
       return res.status(200).json({ error: 'No icon', upstream: r.status, type: r.headers.get('content-type'), start: body.subarray(0, 60).toString('latin1') });

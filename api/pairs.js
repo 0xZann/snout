@@ -1,7 +1,7 @@
-import { stocks, pools, batch, row } from './_lib.js';
+import { stocks, pools, batch, search, row } from './_lib.js';
 
 // Asked one by one, since these hold nearly all stock-paired pools.
-const FIRST = 'ANT NVDA AMZN AAPL META SPCX GOOGL MSTR TSLA MU MSFT IQQ AVGO SKHY AMD HOOD PLTR GME CRCL INTC TTWO NFLX ORCL COIN BMNR RKLB CRWV SMCI SNDK AMC'.split(' ');
+const FIRST = 'ANT NVDA GME TSLA SPCX AAPL META GOOGL MSFT AMZN COIN MSTR SPY PLTR AMD HIMS CRCL MU INTC NFLX QQQ AVGO SNDK RKLB CRWV AMC BMNR ORCL SKHY DJT'.split(' ');
 let last = null;
 
 const each = async (list, n, f) => {
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const list = await stocks(), by = new Map(list.map(s => [s[2], s[0]])), best = new Map();
     const add = ps => {
       for (const p of ps) {
-        const r = row(p, by), old = r && best.get(r[7]);
+        const r = row(p, by, list), old = r && best.get(r[7]);
         if (r && r[5] >= 1000 && (!old || old[5] < r[5])) best.set(r[7], r);
       }
     };
@@ -23,6 +23,7 @@ export default async function handler(req, res) {
     const top = FIRST.map(t => list.find(s => s[0] === t)).filter(Boolean), rest = list.filter(s => !top.includes(s)), groups = [];
     for (let i = 0; i < rest.length; i += 30) groups.push(rest.slice(i, i + 30).map(s => s[2]).join(','));
     await each(top, 6, s => pools(s[2]).then(add).catch(note));
+    await each(top, 6, s => search(s[0] + ' robinhood').then(d => add((d.pairs || []).filter(p => p.chainId === 'robinhood'))).catch(note));
     await each(groups, 4, g => batch(g).then(add).catch(note));
     if (!best.size) throw new Error('No pairs came back');
     last = { stocks: list, rows: [...best.values()].sort((a, b) => b[5] - a[5]).slice(0, 80) };
