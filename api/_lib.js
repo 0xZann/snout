@@ -36,11 +36,20 @@ const again = async u => { try { return await get(u); } catch (e) { if (!/ (429|
 export const pools = address => keep(address, 45e3, 600e3, () => again(DEX + address));
 export const batch = addresses => get('https://api.dexscreener.com/tokens/v1/base/' + addresses);
 
+// Some pools claim a fortune that is only the token's own supply at a made-up price. When a big claim has
+// under 1% real money on the other side, count the real money instead. Small new launches are left alone.
+export function depth(p) {
+  const l = p.liquidity || {}, usd = l.usd || 0, native = Number(p.priceNative) || 0;
+  if (usd < 5e4 || !native || typeof l.quote !== 'number') return usd;
+  const real = l.quote * (Number(p.priceUsd) || 0) / native;
+  return real < usd * .01 ? real : usd;
+}
+
 // Row: ticker, stock, price, 24h change, market cap, liquidity, 24h volume, address, logo
 export function row(p, by) {
   const b = p.baseToken, q = p.quoteToken, stock = by.get(q.address.toLowerCase());
   if (!stock || by.has(b.address.toLowerCase()) || COMMON.has(b.symbol.toUpperCase())) return null;
-  return [b.symbol, stock, Number(p.priceUsd) || 0, p.priceChange?.h24 || 0, p.marketCap || p.fdv || 0, p.liquidity?.usd || 0, p.volume?.h24 || 0, b.address.toLowerCase(), p.info?.imageUrl || ''];
+  return [b.symbol, stock, Number(p.priceUsd) || 0, p.priceChange?.h24 || 0, p.marketCap || p.fdv || 0, depth(p), p.volume?.h24 || 0, b.address.toLowerCase(), p.info?.imageUrl || ''];
 }
 
 // Is this token wearing a Coinbase ticker? Copies hide behind spaces and invisible characters.
